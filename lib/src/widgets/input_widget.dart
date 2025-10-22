@@ -14,6 +14,8 @@ import 'package:intl_phone_number_input/src/utils/util.dart';
 import 'package:intl_phone_number_input/src/utils/widget_view.dart';
 import 'package:intl_phone_number_input/src/widgets/selector_button.dart';
 
+import '../utils/app_functions.dart';
+
 /// Enum for [SelectorButton] types.
 ///
 /// Available type includes:
@@ -318,10 +320,10 @@ class _InputWidgetState extends State<InternationalPhoneNumberInput> {
   ///
   /// Also updates [selectorButtonBottomPadding]
   String? validator(String? value) {
-    bool isValid =
-        this.isNotValid && (value!.isNotEmpty || widget.ignoreBlank == false);
+    bool isNotValid =
+        this.isNotValid || (value!.isEmpty && widget.ignoreBlank == false);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      if (isValid && widget.errorMessage != null) {
+      if (isNotValid && widget.errorMessage != null) {
         setState(() {
           this.selectorButtonBottomPadding =
               widget.selectorButtonOnErrorPadding;
@@ -332,8 +334,16 @@ class _InputWidgetState extends State<InternationalPhoneNumberInput> {
         });
       }
     });
+    print("isNotValid.toString()");
+    print(isNotValid.toString());
+   /*if (Functions.validatePhone(phoneNumber.phoneNumber!,
+        isoCode: phoneNumber.isoCode!)) {
+      return null;
+    } else {
+      return l10n.lndtei;
+    }*/
 
-    return isValid ? widget.errorMessage : null;
+    return isNotValid ? widget.errorMessage : null;
   }
 
   /// Changes Selector Button Country and Validate Change.
@@ -391,10 +401,14 @@ class _InputWidgetView
     final dialCode = state.country?.dialCode ?? '';
 
     return Container(
+      //padding: const EdgeInsets.only(top: 8),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
+       // mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
+        children: [
           /*if (!widget.selectorConfig.setSelectorButtonAsPrefixIcon) ...[
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -421,29 +435,36 @@ class _InputWidgetView
           Expanded(
             child: TextFormField(
               key: widget.fieldKey ?? Key(TestHelper.TextInputKeyValue),
-              textDirection: TextDirection.ltr,
-              controller: state.controller,
-              cursorColor: widget.cursorColor,
-              focusNode: widget.focusNode,
-              enabled: widget.isEnabled,
               autofocus: widget.autoFocus,
-              keyboardType: widget.keyboardType,
               textInputAction: widget.keyboardAction,
+              enableSuggestions: true,
+              autocorrect: false,
+              onChanged: state.onChanged,
+              //obscureText: showPassword && widget.textInputType == TextInputType.visiblePassword,
+              maxLines: 1,
+              controller: state.controller,
+              //textCapitalization: widget.textCapitalization!,
+              keyboardType: widget.keyboardType,
+              cursorColor: widget.cursorColor,
+              cursorErrorColor: Colors.red,
               style: widget.textStyle,
               decoration: InputDecoration(
+                  label: Text(widget.hintText.toString(), style: TextStyle(color: Color(0xFF101010)),),
+                  contentPadding: const EdgeInsets.all(16),
+                  hintText: "(XXX) - XXX XXXX ",
+                  floatingLabelAlignment: FloatingLabelAlignment.start,
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  alignLabelWithHint: true,
                   focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color:  Colors.red, width: 1,)),
                   errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide( color: Colors.red, width: 1,)),
-
-                  label: Text(widget.hintText.toString(), style: TextStyle(color: Color(0xFF101010)),),
-                  contentPadding: const EdgeInsets.all(16),
-                  // border: InputBorder.none,
-                  hintText: "(XXX) - XXX XXXX ",
-                  floatingLabelAlignment: FloatingLabelAlignment.start,
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                  alignLabelWithHint: true,
+                  error: widget.errorMessage!= null?
+                  Text(widget.errorMessage.toString(), style: TextStyle(
+                      color: Colors.red,
+                      fontSize: 10
+                  ),) : null,
                   hintStyle: TextStyle(
                       color: Color(0xFFA9A9A9),
                       fontSize: 18,
@@ -455,8 +476,9 @@ class _InputWidgetView
                       borderSide: const BorderSide(color: Color(0xFF101010), width: 1,)),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide( color: Color(0xFF101010), width: 1,)),
+
                   prefix: Padding(
-                    padding: const EdgeInsets.all(3.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 3.0, vertical: 3),
                     child:  Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
@@ -485,15 +507,21 @@ class _InputWidgetView
                     ),
                   )
               ),
+
+
+
+              textDirection: TextDirection.ltr,
+              focusNode: widget.focusNode,
+              enabled: widget.isEnabled,
               textAlign: widget.textAlign,
               textAlignVertical: widget.textAlignVertical,
               onEditingComplete: widget.onSubmit,
               onFieldSubmitted: widget.onFieldSubmitted,
               autovalidateMode: widget.autoValidateMode,
               autofillHints: widget.autofillHints,
-              validator: widget.validator ?? state.validator,
+             // validator: widget.validator ?? state.validator,
               onSaved: state.onSaved,
-              scrollPadding: widget.scrollPadding,
+             // scrollPadding: widget.scrollPadding,
               inputFormatters: [
                 LengthLimitingTextInputFormatter(widget.maxLength),
                 widget.formatInput
@@ -506,7 +534,7 @@ class _InputWidgetView
                 )
                     : FilteringTextInputFormatter.digitsOnly,
               ],
-              onChanged: state.onChanged,
+
             ),
           )
         ],
